@@ -23,6 +23,18 @@ import type {
 
 const TOKEN_KEY = 'resiliencex-auth-token'
 
+const rawApiBaseUrl = (import.meta.env.VITE_API_URL as string | undefined)?.trim() ?? ''
+
+export const API_BASE_URL = rawApiBaseUrl.replace(/\/+$/, '')
+
+export function buildApiUrl(endpoint: string): string {
+  if (/^https?:\/\//i.test(endpoint)) {
+    return endpoint
+  }
+  const normalizedEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`
+  return API_BASE_URL ? `${API_BASE_URL}${normalizedEndpoint}` : normalizedEndpoint
+}
+
 function getAuthHeader(): Record<string, string> {
   const token = window.sessionStorage.getItem(TOKEN_KEY)
   if (!token) return {}
@@ -38,7 +50,7 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
 
   let response: Response
   try {
-    response = await fetch(endpoint, {
+    response = await fetch(buildApiUrl(endpoint), {
       ...options,
       headers,
     })
